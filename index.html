@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Beginning Letter Recognition: Yy & Zz</title>
+    <!-- Load Balsamiq Sans from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Balsamiq+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ==========================================================================
+           CSS VARIABLES & RESET
+           ========================================================================== */
+        :root {
+            --primary-yellow: #FFD166;
+            --primary-yellow-dark: #F4A261;
+            --primary-blue: #118AB2;
+            --primary-blue-dark: #073B4C;
+            --success-green: #06D6A0;
+            --success-green-dark: #049A73;
+            --error-coral: #EF476F;
+            --error-coral-dark: #C81D4E;
+            --card-bg: rgba(255, 255, 255, 0.94);
+            --text-dark: #1D3557;
+            --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.22);
+            --shadow-btn: 0 8px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            /* Prevent accidental text selection & double-tap zoom on SmartBoards */
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            touch-action: manipulation;
+            font-family: 'Balsamiq Sans', cursive, sans-serif;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #4CC9F0;
+            color: var(--text-dark);
+        }
+
+        /* ==========================================================================
+           SCREENS & BACKGROUNDS
+           ========================================================================== */
+        .screen {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            padding: 2vh 3vw;
+            transition: opacity 0.3s ease;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* Home Screen Background with colorful classroom fallback gradient */
+        #home-screen {
+            background-image: url('homescreen.png'), radial-gradient(circle at top left, #80FFDB, #64DFDF, #48BFE3, #5390D9);
+        }
+
+        /* Game Screen Background with cheerful fallback gradient */
+        #game-screen {
+            background-image: url('gamescreen.png'), linear-gradient(135deg, #A8DADC 0%, #F1FAEE 50%, #FFD166 100%);
+            justify-content: space-between;
+        }
+
+        /* ==========================================================================
+           MAXIMIZE / FULLSCREEN BUTTON (Requirement 10)
+           ========================================================================== */
+        #fullscreen-btn {
+            position: fixed;
+            top: 18px;
+            right: 18px;
+            z-index: 1000;
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            border: 3px solid #FFFFFF;
+            background-color: rgba(7, 59, 76, 0.85);
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+            transition: transform 0.15s ease, background-color 0.2s ease;
+        }
+
+        #fullscreen-btn:hover {
+            background-color: var(--primary-blue);
+            transform: scale(1.06);
+        }
+
+        #fullscreen-btn:active {
+            transform: scale(0.94);
+        }
+
+        #fullscreen-btn svg {
+            width: 28px;
+            height: 28px;
+            fill: currentColor;
+        }
+
+        /* ==========================================================================
+           HOME SCREEN STYLES (Requirement 8)
+           ========================================================================== */
+        .home-card {
+            background: var(--card-bg);
+            border: 6px solid #FFFFFF;
+            border-radius: 36px;
+            padding: clamp(24px, 5vh, 52px) clamp(24px, 6vw, 68px);
+            max-width: 820px;
+            width: 92%;
+            text-align: center;
+            box-shadow: var(--shadow-lg);
+            animation: floatIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .badge-pill {
+            display: inline-block;
+            background: var(--primary-yellow);
+            color: var(--primary-blue-dark);
+            font-weight: 700;
+            font-size: clamp(1rem, 2.2vw, 1.4rem);
+            padding: 8px 24px;
+            border-radius: 50px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 0 var(--primary-yellow-dark);
+        }
+
+        .game-title {
+            font-size: clamp(2.2rem, 5.5vw, 4.2rem);
+            font-weight: 700;
+            color: var(--primary-blue-dark);
+            line-height: 1.15;
+            margin-bottom: 18px;
+            text-shadow: 2px 2px 0px rgba(255, 209, 102, 0.6);
+        }
+
+        .game-description {
+            font-size: clamp(1.2rem, 2.6vw, 1.75rem);
+            color: #334155;
+            line-height: 1.45;
+            margin-bottom: 34px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(180deg, #06D6A0 0%, #05B386 100%);
+            color: #FFFFFF;
+            border: 4px solid #FFFFFF;
+            border-radius: 28px;
+            padding: clamp(16px, 2.8vh, 26px) clamp(36px, 6vw, 64px);
+            font-size: clamp(1.5rem, 3.5vw, 2.4rem);
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 9px 0 var(--success-green-dark), 0 14px 24px rgba(0, 0, 0, 0.25);
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.04);
+        }
+
+        .btn-primary:active {
+            transform: translateY(6px);
+            box-shadow: 0 3px 0 var(--success-green-dark), 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        /* ==========================================================================
+           GAME SCREEN HUD & LAYOUT (Requirements 3, 5, 9)
+           ========================================================================== */
+        .hud-bar {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(16px, 4vw, 48px);
+            padding-right: 64px; /* Space for maximize button */
+            z-index: 10;
+        }
+
+        .hud-box {
+            background: var(--card-bg);
+            border: 4px solid #FFFFFF;
+            border-radius: 24px;
+            padding: clamp(10px, 1.8vh, 18px) clamp(22px, 3.5vw, 40px);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+            min-width: clamp(170px, 22vw, 260px);
+            justify-content: center;
+        }
+
+        .hud-label {
+            font-size: clamp(1.2rem, 2.4vw, 1.8rem);
+            font-weight: 700;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .hud-value {
+            font-size: clamp(1.8rem, 3.8vw, 2.9rem);
+            font-weight: 700;
+            color: var(--primary-blue-dark);
+            min-width: 52px;
+            text-align: center;
+        }
+
+        .hud-value.timer-warning {
+            color: var(--error-coral);
+            animation: pulseScale 0.8s infinite alternate;
+        }
+
+        /* Center Play Area */
+        .game-stage {
+            flex: 1;
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(16px, 3.5vh, 36px);
+        }
+
+        /* Instruction & Replay Audio Section */
+        .prompt-container {
+            background: var(--card-bg);
+            border: 5px solid #FFFFFF;
+            border-radius: 32px;
+            padding: clamp(14px, 2.2vh, 24px) clamp(24px, 4vw, 48px);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(14px, 2.5vw, 28px);
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+        }
+
+        .mission-text {
+            font-size: clamp(1.35rem, 3vw, 2.2rem);
+            font-weight: 700;
+            color: var(--primary-blue-dark);
+        }
+
+        .btn-replay {
+            background: linear-gradient(180deg, #FFD166 0%, #F4A261 100%);
+            color: var(--primary-blue-dark);
+            border: 4px solid #FFFFFF;
+            border-radius: 22px;
+            padding: clamp(12px, 2vh, 18px) clamp(22px, 3vw, 34px);
+            font-size: clamp(1.2rem, 2.4vw, 1.75rem);
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 7px 0 #D97706, 0 10px 18px rgba(0, 0, 0, 0.2);
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+
+        .btn-replay:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.04);
+        }
+
+        .btn-replay:active {
+            transform: translateY(5px);
+            box-shadow: 0 2px 0 #D97706;
+        }
+
+        .btn-replay.speaking {
+            animation: speakerPulse 0.6s ease-in-out infinite alternate;
+            background: linear-gradient(180deg, #4CC9F0 0%, #4895EF 100%);
+            color: #FFFFFF;
+            box-shadow: 0 7px 0 #1D4ED8;
+        }
+
+        /* Letter Cards Container (Side-by-Side for SmartBoard) */
+        .letters-grid {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(24px, 6vw, 84px);
+            width: 100%;
+            padding: 0 2vw;
+        }
+
+        .letter-choice-btn {
+            background: #FFFFFF;
+            border: 8px solid #FFFFFF;
+            border-radius: 36px;
+            width: clamp(180px, 34vw, 360px);
+            height: clamp(180px, 34vw, 360px);
+            max-height: 44vh;
+            max-width: 44vh;
+            padding: clamp(14px, 2.5vh, 26px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 12px 0 #CBD5E1, 0 18px 32px rgba(0, 0, 0, 0.25);
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease, border-color 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .letter-choice-btn:hover:not(:disabled) {
+            transform: translateY(-6px) scale(1.03);
+            border-color: var(--primary-yellow);
+        }
+
+        .letter-choice-btn:active:not(:disabled) {
+            transform: translateY(6px) scale(0.97);
+            box-shadow: 0 4px 0 #CBD5E1, 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .letter-choice-btn:disabled {
+            cursor: default;
+        }
+
+        .letter-choice-btn img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            pointer-events: none;
+        }
+
+        /* Visual Feedback States on Letter Cards */
+        .letter-choice-btn.correct-choice {
+            border-color: var(--success-green);
+            background-color: #ECFDF5;
+            box-shadow: 0 12px 0 var(--success-green-dark), 0 0 35px rgba(6, 214, 160, 0.75);
+            animation: bounceSuccess 0.55s ease;
+        }
+
+        .letter-choice-btn.wrong-choice {
+            border-color: var(--error-coral);
+            background-color: #FFF1F2;
+            box-shadow: 0 12px 0 var(--error-coral-dark), 0 0 28px rgba(239, 71, 111, 0.65);
+            animation: shakeError 0.45s ease;
+        }
+
+        /* Feedback Banner */
+        .feedback-banner {
+            min-height: clamp(54px, 7vh, 74px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .feedback-pill {
+            padding: 12px 34px;
+            border-radius: 50px;
+            font-size: clamp(1.3rem, 2.8vw, 2rem);
+            font-weight: 700;
+            color: #FFFFFF;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+            border: 4px solid #FFFFFF;
+            opacity: 0;
+            transform: scale(0.85);
+            transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            pointer-events: none;
+        }
+
+        .feedback-pill.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .feedback-pill.success {
+            background-color: var(--success-green);
+        }
+
+        .feedback-pill.error {
+            background-color: var(--error-coral);
+        }
+
+        /* ==========================================================================
+           GAME OVER MODAL OVERLAY (Requirements 6, 11)
+           ========================================================================== */
+        #gameover-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(7, 59, 76, 0.82);
+            backdrop-filter: blur(6px);
+            z-index: 500;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        #gameover-overlay.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .gameover-card {
+            background: #FFFFFF;
+            border: 8px solid var(--primary-yellow);
+            border-radius: 40px;
+            padding: clamp(28px, 5vh, 54px) clamp(28px, 6vw, 72px);
+            max-width: 680px;
+            width: 94%;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+            animation: floatIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .gameover-title {
+            font-size: clamp(2.4rem, 5.5vw, 4rem);
+            font-weight: 700;
+            color: var(--primary-blue-dark);
+            margin-bottom: 12px;
+        }
+
+        .gameover-subtitle {
+            font-size: clamp(1.3rem, 2.6vw, 1.8rem);
+            color: #475569;
+            margin-bottom: 24px;
+        }
+
+        .final-score-box {
+            background: #F0F9FF;
+            border: 4px dashed var(--primary-blue);
+            border-radius: 28px;
+            padding: 18px 32px;
+            margin-bottom: 32px;
+            display: inline-block;
+            min-width: 240px;
+        }
+
+        .final-score-label {
+            font-size: clamp(1.2rem, 2.2vw, 1.6rem);
+            font-weight: 700;
+            color: var(--primary-blue);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .final-score-number {
+            font-size: clamp(3.2rem, 7vw, 5rem);
+            font-weight: 700;
+            color: var(--primary-blue-dark);
+            line-height: 1;
+        }
+
+        /* ==========================================================================
+           ANIMATIONS
+           ========================================================================== */
+        @keyframes floatIn {
+            from { opacity: 0; transform: translateY(24px) scale(0.92); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes pulseScale {
+            from { transform: scale(1); }
+            to { transform: scale(1.12); }
+        }
+
+        @keyframes speakerPulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.06); }
+        }
+
+        @keyframes bounceSuccess {
+            0%, 100% { transform: scale(1); }
+            40% { transform: scale(1.09); }
+            70% { transform: scale(0.98); }
+        }
+
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-14px); }
+            40% { transform: translateX(14px); }
+            60% { transform: translateX(-10px); }
+            80% { transform: translateX(10px); }
+        }
+
+        /* Landscape / Mobile SmartBoard adjustments */
+        @media (max-height: 600px) {
+            .hud-bar { padding-top: 4px; }
+            .prompt-container { padding: 10px 24px; }
+            .letter-choice-btn { width: 34vh; height: 34vh; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ======================================================================
+         DEDICATED MAXIMIZE SCREEN BUTTON (Requirement 10: No instructional text)
+         ====================================================================== -->
+    <button id="fullscreen-btn" type="button" aria-label="Toggle Fullscreen">
+        <svg id="fullscreen-icon" viewBox="0 0 24 24">
+            <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>
+        </svg>
+    </button>
+
+    <!-- ======================================================================
+         HOME SCREEN (Requirement 8)
+         ====================================================================== -->
+    <main id="home-screen" class="screen active">
+        <div class="home-card">
+            <div class="badge-pill">Phonics Fun: Letters Yy &amp; Zz</div>
+            <h1 class="game-title">Beginning Letter Adventure!</h1>
+            <p class="game-description">
+                Listen carefully to each word and tap the letter that makes its beginning sound!
+            </p>
+            <button id="start-game-btn" class="btn-primary" type="button">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8 5v14l11-7z"/>
+                </svg>
+                <span>Start Game</span>
+            </button>
+        </div>
+    </main>
+
+    <!-- ======================================================================
+         GAME SCREEN (Requirements 3, 4, 5, 9)
+         ====================================================================== -->
+    <section id="game-screen" class="screen" aria-label="Game Screen">
+        <!-- Heads-Up Display (HUD) -->
+        <header class="hud-bar">
+            <div class="hud-box">
+                <span class="hud-label">Score:</span>
+                <span id="score-display" class="hud-value">0</span>
+            </div>
+            <div class="hud-box">
+                <span class="hud-label">Time:</span>
+                <span id="timer-display" class="hud-value">60</span>
+            </div>
+        </header>
+
+        <!-- Center Interactive Area -->
+        <div class="game-stage">
+            <!-- Mission Prompt & Replay Audio Button (No spelling displayed!) -->
+            <div class="prompt-container">
+                <p class="mission-text">Listen to the word and tap the beginning letter:</p>
+                <button id="replay-audio-btn" class="btn-replay" type="button">
+                    <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                    </svg>
+                    <span>Hear Word Again</span>
+                </button>
+            </div>
+
+            <!-- Two Prominent Side-by-Side Letter Image Buttons -->
+            <div class="letters-grid">
+                <button id="btn-letter-y" class="letter-choice-btn" data-letter="Y" type="button" aria-label="Letter Yy">
+                    <img id="img-letter-y" src="Yy.png" alt="Letter Yy">
+                </button>
+
+                <button id="btn-letter-z" class="letter-choice-btn" data-letter="Z" type="button" aria-label="Letter Zz">
+                    <img id="img-letter-z" src="Zz.png" alt="Letter Zz">
+                </button>
+            </div>
+
+            <!-- Visual Feedback Pill -->
+            <div class="feedback-banner">
+                <div id="feedback-pill" class="feedback-pill" role="status" aria-live="polite"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         GAME OVER OVERLAY (Requirements 6, 11)
+         ====================================================================== -->
+    <div id="gameover-overlay" role="dialog" aria-modal="true" aria-labelledby="gameover-heading">
+        <div class="gameover-card">
+            <h2 id="gameover-heading" class="gameover-title">Time's Up!</h2>
+            <p class="gameover-subtitle">Great job practicing your beginning letters!</p>
+            <div class="final-score-box">
+                <span class="final-score-label">Final Score</span>
+                <span id="final-score-display" class="final-score-number">0</span>
+            </div>
+            <br>
+            <button id="play-again-btn" class="btn-primary" type="button">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/>
+                </svg>
+                <span>Play Again</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ==========================================================================
+         * INTERACTIVE BEGINNING LETTER RECOGNITION GAME (Yy & Zz)
+         * Designed for Classroom SmartBoard Interaction
+         * ==========================================================================
+         */
+
+        // 1. VOCABULARY CONFIGURATION (Requirements 1, 2, 4)
+        const VOCABULARY_LIST = [
+            { id: 'yam',    audioFile: 'yam.mp3',    letter: 'Y' },
+            { id: 'yo-yo',  audioFile: 'yo-yo.mp3',  letter: 'Y' },
+            { id: 'yellow', audioFile: 'yellow.mp3', letter: 'Y' },
+            { id: 'zip',    audioFile: 'zip.mp3',    letter: 'Z' },
+            { id: 'zoo',    audioFile: 'zoo.mp3',    letter: 'Z' },
+            { id: 'zebra',  audioFile: 'zebra.mp3',  letter: 'Z' }
+        ];
+
+        const GAME_DURATION_SECONDS = 60;
+        const BGM_VOLUME = 0.1; // Exactly 10% volume (Requirement 7)
+
+        // 2. GAME STATE
+        const gameState = {
+            score: 0,
+            timeLeft: GAME_DURATION_SECONDS,
+            isPlaying: false,
+            isProcessingAnswer: false, // Prevents double-taps while feedback plays
+            currentWord: null,
+            lastWordId: null,
+            timerInterval: null,
+            nextQuestionTimeout: null,
+            feedbackTimeout: null
+        };
+
+        // 3. DOM ELEMENT REFERENCES
+        const dom = {
+            fullscreenBtn: document.getElementById('fullscreen-btn'),
+            fullscreenIcon: document.getElementById('fullscreen-icon'),
+            homeScreen: document.getElementById('home-screen'),
+            gameScreen: document.getElementById('game-screen'),
+            startGameBtn: document.getElementById('start-game-btn'),
+            scoreDisplay: document.getElementById('score-display'),
+            timerDisplay: document.getElementById('timer-display'),
+            replayAudioBtn: document.getElementById('replay-audio-btn'),
+            btnLetterY: document.getElementById('btn-letter-y'),
+            btnLetterZ: document.getElementById('btn-letter-z'),
+            imgLetterY: document.getElementById('img-letter-y'),
+            imgLetterZ: document.getElementById('img-letter-z'),
+            feedbackPill: document.getElementById('feedback-pill'),
+            gameoverOverlay: document.getElementById('gameover-overlay'),
+            finalScoreDisplay: document.getElementById('final-score-display'),
+            playAgainBtn: document.getElementById('play-again-btn')
+        };
+
+        // ==========================================================================
+        // IMAGE FALLBACK HANDLER (Ensures resilience if external PNGs are missing)
+        // ==========================================================================
+        function attachImageFallbacks() {
+            dom.imgLetterY.onerror = function() {
+                this.onerror = null;
+                this.src = "data:image/svg+xml;utf8," + encodeURIComponent(
+                    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+                        <rect width="240" height="240" rx="28" fill="#FFFBEB"/>
+                        <text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="135" fill="#F59E0B">Yy</text>
+                    </svg>`
+                );
+            };
+            dom.imgLetterZ.onerror = function() {
+                this.onerror = null;
+                this.src = "data:image/svg+xml;utf8," + encodeURIComponent(
+                    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+                        <rect width="240" height="240" rx="28" fill="#EFF6FF"/>
+                        <text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="135" fill="#2563EB">Zz</text>
+                    </svg>`
+                );
+            };
+        }
+
+        // ==========================================================================
+        // AUDIO MANAGER (Vocabulary MP3s, Web Audio SFX & Cheerful Background Music)
+        // ==========================================================================
+        class SoundController {
+            constructor() {
+                this.audioCtx = null;
+                this.wordAudioMap = {};
+                this.activeWordAudio = null;
+                this.bgmInterval = null;
+                this.bgmNoteIndex = 0;
+                this.isBgmPlaying = false;
+
+                // Preload all vocabulary MP3 files
+                VOCABULARY_LIST.forEach(item => {
+                    const audio = new Audio(item.audioFile);
+                    audio.preload = 'auto';
+                    this.wordAudioMap[item.id] = audio;
+                });
+            }
+
+            // Initialize Web Audio Context on user gesture
+            initContext() {
+                if (!this.audioCtx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.audioCtx = new AudioContext();
+                }
+                if (this.audioCtx.state === 'suspended') {
+                    this.audioCtx.resume();
+                }
+            }
+
+            // Stop any currently playing vocabulary audio
+            stopWordAudio() {
+                if (this.activeWordAudio) {
+                    this.activeWordAudio.pause();
+                    this.activeWordAudio.currentTime = 0;
+                    this.activeWordAudio = null;
+                }
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                }
+                dom.replayAudioBtn.classList.remove('speaking');
+            }
+
+            // Play the spoken vocabulary word clearly
+            playVocabularyWord(wordObj) {
+                if (!wordObj) return;
+                this.stopWordAudio();
+
+                const audio = this.wordAudioMap[wordObj.id];
+                dom.replayAudioBtn.classList.add('speaking');
+
+                if (audio) {
+                    this.activeWordAudio = audio;
+                    audio.volume = 1.0; // Full clarity for student listening
+                    audio.currentTime = 0;
+
+                    audio.onended = () => {
+                        dom.replayAudioBtn.classList.remove('speaking');
+                    };
+
+                    audio.play().catch(() => {
+                        // Graceful fallback to browser TTS if MP3 file isn't present locally
+                        this.speakFallback(wordObj.id);
+                    });
+                } else {
+                    this.speakFallback(wordObj.id);
+                }
+            }
+
+            speakFallback(wordText) {
+                if ('speechSynthesis' in window) {
+                    const utterance = new SpeechSynthesisUtterance(wordText);
+                    utterance.rate = 0.88;
+                    utterance.pitch = 1.1;
+                    utterance.onend = () => dom.replayAudioBtn.classList.remove('speaking');
+                    window.speechSynthesis.speak(utterance);
+                } else {
+                    setTimeout(() => dom.replayAudioBtn.classList.remove('speaking'), 700);
+                }
+            }
+
+            // Pleasant congratulatory chime (Requirement 4 & 7)
+            playCorrectChime() {
+                this.initContext();
+                const now = this.audioCtx.currentTime;
+                // Cheerful rising major triad arpeggio (C5 -> E5 -> G5 -> C6)
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+
+                notes.forEach((freq, idx) => {
+                    const osc = this.audioCtx.createOscillator();
+                    const gain = this.audioCtx.createGain();
+
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+
+                    gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+                    gain.gain.exponentialRampToValueAtTime(0.28, now + idx * 0.08 + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.35);
+
+                    osc.connect(gain);
+                    gain.connect(this.audioCtx.destination);
+
+                    osc.start(now + idx * 0.08);
+                    osc.stop(now + idx * 0.08 + 0.36);
+                });
+            }
+
+            // Short, gentle buzzing sound for incorrect answer (Requirement 4 & 7)
+            playIncorrectBuzz() {
+                this.initContext();
+                const now = this.audioCtx.currentTime;
+
+                const osc = this.audioCtx.createOscillator();
+                const gain = this.audioCtx.createGain();
+
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(165, now);
+                osc.frequency.linearRampToValueAtTime(135, now + 0.28);
+
+                // Low-pass filter keeps the buzz gentle and child-friendly
+                const filter = this.audioCtx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(420, now);
+
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(0.22, now + 0.03);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+
+                osc.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.audioCtx.destination);
+
+                osc.start(now);
+                osc.stop(now + 0.34);
+            }
+
+            // Cheerful background music at strictly 10% volume (0.1) (Requirement 7)
+            startBackgroundMusic() {
+                this.initContext();
+                this.stopBackgroundMusic();
+                this.isBgmPlaying = true;
+                this.bgmNoteIndex = 0;
+
+                // Upbeat, playful elementary classroom melody (C Major pentatonic loop)
+                const melody = [
+                    261.63, 329.63, 392.00, 329.63, // C4 E4 G4 E4
+                    293.66, 349.23, 440.00, 349.23, // D4 F4 A4 F4
+                    329.63, 392.00, 523.25, 392.00, // E4 G4 C5 G4
+                    293.66, 392.00, 329.63, 261.63  // D4 G4 E4 C4
+                ];
+
+                const playNextNote = () => {
+                    if (!this.isBgmPlaying || !this.audioCtx) return;
+
+                    const freq = melody[this.bgmNoteIndex % melody.length];
+                    this.bgmNoteIndex++;
+
+                    const now = this.audioCtx.currentTime;
+                    const osc = this.audioCtx.createOscillator();
+                    const gain = this.audioCtx.createGain();
+
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now);
+
+                    // Max gain capped at 0.1 (10% volume) so vocabulary audio is always clear
+                    gain.gain.setValueAtTime(0.001, now);
+                    gain.gain.linearRampToValueAtTime(BGM_VOLUME, now + 0.04);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+
+                    osc.connect(gain);
+                    gain.connect(this.audioCtx.destination);
+
+                    osc.start(now);
+                    osc.stop(now + 0.45);
+                };
+
+                playNextNote();
+                this.bgmInterval = setInterval(playNextNote, 480);
+            }
+
+            stopBackgroundMusic() {
+                this.isBgmPlaying = false;
+                if (this.bgmInterval) {
+                    clearInterval(this.bgmInterval);
+                    this.bgmInterval = null;
+                }
+            }
+        }
+
+        const soundManager = new SoundController();
+
+        // ==========================================================================
+        // FULLSCREEN / MAXIMIZE CONTROLLER (Requirement 10)
+        // ==========================================================================
+        function toggleFullScreen() {
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                const docEl = document.documentElement;
+                if (docEl.requestFullscreen) {
+                    docEl.requestFullscreen().catch(() => {});
+                } else if (docEl.webkitRequestFullscreen) {
+                    docEl.webkitRequestFullscreen();
+                }
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                }
+            }
+        }
+
+        function updateFullscreenIcon() {
+            const isFull = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+            if (isFull) {
+                // Exit fullscreen icon
+                dom.fullscreenIcon.innerHTML = '<path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/>';
+            } else {
+                // Enter fullscreen icon
+                dom.fullscreenIcon.innerHTML = '<path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>';
+            }
+        }
+
+        // ==========================================================================
+        // CORE GAMEPLAY MECHANICS (Requirements 4, 5, 6, 11)
+        // ==========================================================================
+
+        // Select a random vocabulary word ensuring NO back-to-back repetition
+        function pickNextVocabularyWord() {
+            const availableWords = VOCABULARY_LIST.filter(word => word.id !== gameState.lastWordId);
+            const randomIndex = Math.floor(Math.random() * availableWords.length);
+            const chosenWord = availableWords[randomIndex];
+
+            gameState.currentWord = chosenWord;
+            gameState.lastWordId = chosenWord.id;
+            return chosenWord;
+        }
+
+        // Reset visual styling on letter cards and feedback pill
+        function clearRoundVisuals() {
+            dom.btnLetterY.classList.remove('correct-choice', 'wrong-choice');
+            dom.btnLetterZ.classList.remove('correct-choice', 'wrong-choice');
+            dom.feedbackPill.className = 'feedback-pill';
+            dom.feedbackPill.textContent = '';
+        }
+
+        // Show positive or negative visual feedback
+        function showFeedback(message, type) {
+            if (gameState.feedbackTimeout) {
+                clearTimeout(gameState.feedbackTimeout);
+            }
+            dom.feedbackPill.textContent = message;
+            dom.feedbackPill.className = `feedback-pill ${type} visible`;
+        }
+
+        // Start a new round
+        function loadNextQuestion() {
+            if (!gameState.isPlaying) return;
+
+            clearRoundVisuals();
+            gameState.isProcessingAnswer = false;
+            dom.btnLetterY.disabled = false;
+            dom.btnLetterZ.disabled = false;
+
+            const word = pickNextVocabularyWord();
+            soundManager.playVocabularyWord(word);
+        }
+
+        // Handle student tap/click on Yy or Zz
+        function handleLetterSelection(selectedLetter) {
+            // Ignore clicks if game isn't active or feedback is currently playing
+            if (!gameState.isPlaying || gameState.isProcessingAnswer || !gameState.currentWord) {
+                return;
+            }
+
+            const targetButton = selectedLetter === 'Y' ? dom.btnLetterY : dom.btnLetterZ;
+            const isCorrect = selectedLetter === gameState.currentWord.letter;
+
+            // Lock inputs briefly while feedback plays
+            gameState.isProcessingAnswer = true;
+            soundManager.stopWordAudio();
+
+            if (isCorrect) {
+                // CORRECT ANSWER FLOW
+                gameState.score += 1;
+                dom.scoreDisplay.textContent = gameState.score;
+
+                targetButton.classList.remove('wrong-choice');
+                targetButton.classList.add('correct-choice');
+                showFeedback('Great Job! +1', 'success');
+                soundManager.playCorrectChime();
+
+                // Automatically advance to next question after brief positive feedback
+                gameState.nextQuestionTimeout = setTimeout(() => {
+                    loadNextQuestion();
+                }, 1050);
+
+            } else {
+                // INCORRECT ANSWER FLOW
+                // Do not deduct points; do not reveal the correct answer; allow retry
+                targetButton.classList.remove('correct-choice');
+                targetButton.classList.add('wrong-choice');
+                showFeedback('Try Again!', 'error');
+                soundManager.playIncorrectBuzz();
+
+                // Re-enable tapping after short buzz feedback so student can try again
+                gameState.feedbackTimeout = setTimeout(() => {
+                    targetButton.classList.remove('wrong-choice');
+                    dom.feedbackPill.classList.remove('visible');
+                    gameState.isProcessingAnswer = false;
+                }, 750);
+            }
+        }
+
+        // Update HUD Timer
+        function updateTimerDisplay() {
+            dom.timerDisplay.textContent = gameState.timeLeft;
+            if (gameState.timeLeft <= 10) {
+                dom.timerDisplay.classList.add('timer-warning');
+            } else {
+                dom.timerDisplay.classList.remove('timer-warning');
+            }
+        }
+
+        // Start / Restart Game (Requirements 6 & 11)
+        function startNewGame() {
+            // Clear any leftover timers
+            clearInterval(gameState.timerInterval);
+            clearTimeout(gameState.nextQuestionTimeout);
+            clearTimeout(gameState.feedbackTimeout);
+
+            // Reset state
+            gameState.score = 0;
+            gameState.timeLeft = GAME_DURATION_SECONDS;
+            gameState.isPlaying = true;
+            gameState.isProcessingAnswer = false;
+            gameState.lastWordId = null;
+
+            // Reset UI
+            dom.scoreDisplay.textContent = '0';
+            updateTimerDisplay();
+            clearRoundVisuals();
+            dom.gameoverOverlay.classList.remove('active');
+
+            // Switch from Home Screen to Game Screen
+            dom.homeScreen.classList.remove('active');
+            dom.gameScreen.classList.add('active');
+
+            // Start cheerful background music at 10% volume
+            soundManager.startBackgroundMusic();
+
+            // Start 60-second countdown
+            gameState.timerInterval = setInterval(() => {
+                gameState.timeLeft -= 1;
+                updateTimerDisplay();
+
+                if (gameState.timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+
+            // Launch first question
+            loadNextQuestion();
+        }
+
+        // End Game when 60-second timer reaches zero (Requirement 6)
+        function endGame() {
+            gameState.isPlaying = false;
+            gameState.isProcessingAnswer = true;
+
+            clearInterval(gameState.timerInterval);
+            clearTimeout(gameState.nextQuestionTimeout);
+            clearTimeout(gameState.feedbackTimeout);
+
+            // Stop all audio & background music
+            soundManager.stopWordAudio();
+            soundManager.stopBackgroundMusic();
+
+            // Disable answer buttons
+            dom.btnLetterY.disabled = true;
+            dom.btnLetterZ.disabled = true;
+
+            // Show final score on Game Over screen
+            dom.finalScoreDisplay.textContent = gameState.score;
+            dom.gameoverOverlay.classList.add('active');
+        }
+
+        // ==========================================================================
+        // EVENT LISTENERS (Optimized for SmartBoard Touch & Mouse)
+        // ==========================================================================
+        function bindEvents() {
+            // Fullscreen button
+            dom.fullscreenBtn.addEventListener('click', toggleFullScreen);
+            document.addEventListener('fullscreenchange', updateFullscreenIcon);
+            document.addEventListener('webkitfullscreenchange', updateFullscreenIcon);
+
+            // Start Game button
+            dom.startGameBtn.addEventListener('click', startNewGame);
+
+            // Replay Audio button
+            dom.replayAudioBtn.addEventListener('click', () => {
+                if (gameState.isPlaying && gameState.currentWord && !gameState.isProcessingAnswer) {
+                    soundManager.playVocabularyWord(gameState.currentWord);
+                }
+            });
+
+            // Letter Choice buttons (Yy and Zz)
+            dom.btnLetterY.addEventListener('click', () => handleLetterSelection('Y'));
+            dom.btnLetterZ.addEventListener('click', () => handleLetterSelection('Z'));
+
+            // Play Again button
+            dom.playAgainBtn.addEventListener('click', startNewGame);
+
+            // Keyboard support (optional accessibility for teachers)
+            document.addEventListener('keydown', (e) => {
+                if (!gameState.isPlaying) return;
+                const key = e.key.toUpperCase();
+                if (key === 'Y') handleLetterSelection('Y');
+                if (key === 'Z') handleLetterSelection('Z');
+                if (e.code === 'Space' && !gameState.isProcessingAnswer) {
+                    e.preventDefault();
+                    soundManager.playVocabularyWord(gameState.currentWord);
+                }
+            });
+        }
+
+        // Initialize application
+        window.addEventListener('DOMContentLoaded', () => {
+            attachImageFallbacks();
+            bindEvents();
+        });
+    </script>
+</body>
+</html>
